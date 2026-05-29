@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudops-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cloudops-api
+  template:
+    metadata:
+      labels:
+        app: cloudops-api
+    spec:
+      containers:
+        - name: cloudops-api
+          image: icacereso/cloudops-task-manager:latest
+          ports:
+            - containerPort: 8000
