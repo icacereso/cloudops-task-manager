@@ -17,3 +17,6 @@ spec:
           image: icacereso/cloudops-task-manager:latest
           ports:
             - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              value: postgresql://cloudops:cloudops123@postgres-service:5432/cloudopsdb
