@@ -158,6 +158,25 @@ h2 {
   gap: 8px 12px;
   align-content: center;
   padding: 18px;
+  color: inherit;
+  text-align: left;
+}
+
+.metric-card:hover {
+  border-color: #a9bac2;
+  transform: translateY(-1px);
+}
+
+.metric-card:focus-visible {
+  outline: 3px solid rgba(0, 127, 122, 0.22);
+  outline-offset: 3px;
+}
+
+.metric-card.is-active {
+  border-color: rgba(0, 127, 122, 0.55);
+  box-shadow:
+    0 0 0 3px rgba(0, 127, 122, 0.1),
+    0 10px 26px rgba(22, 35, 46, 0.07);
 }
 
 .metric-icon {
@@ -331,6 +350,15 @@ select:focus {
   border-bottom: 1px solid var(--line);
 }
 
+.viewing-label {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-soft);
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -423,6 +451,14 @@ td {
 .empty-state {
   padding: 36px 20px;
   color: var(--muted);
+  font-weight: 800;
+  text-align: center;
+}
+
+.app-footer {
+  padding: 24px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
   font-weight: 800;
   text-align: center;
 }

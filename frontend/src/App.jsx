@@ -25,6 +25,24 @@ const emptyForm = {
 
 const priorities = ["low", "medium", "high", "critical"];
 const statuses = ["open", "in_progress", "blocked", "done"];
+const taskFilters = {
+  all: {
+    label: "All Tasks",
+    matches: () => true,
+  },
+  pending: {
+    label: "Pending Tasks",
+    matches: (task) => !task.completed,
+  },
+  completed: {
+    label: "Completed Tasks",
+    matches: (task) => task.completed,
+  },
+  highPriority: {
+    label: "High Priority Tasks",
+    matches: (task) => ["high", "critical"].includes(task.priority) && !task.completed,
+  },
+};
 
 function humanize(value) {
   return value.replaceAll("_", " ");
@@ -53,6 +71,7 @@ function App() {
   const [serviceState, setServiceState] = useState("Checking");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [activeFilter, setActiveFilter] = useState("all");
 
   const metrics = useMemo(
     () => ({
@@ -64,6 +83,10 @@ function App() {
       ).length,
     }),
     [tasks],
+  );
+  const filteredTasks = useMemo(
+    () => tasks.filter(taskFilters[activeFilter].matches),
+    [activeFilter, tasks],
   );
 
   async function loadTasks() {
@@ -202,19 +225,37 @@ function App() {
       </header>
 
       <section className="metric-grid" aria-label="Task summary">
-        <MetricCard icon={Activity} label="Total tasks" value={metrics.total} tone="total" />
-        <MetricCard icon={Clock3} label="Pending tasks" value={metrics.pending} tone="pending" />
         <MetricCard
-          icon={CheckCircle2}
-          label="Completed tasks"
-          value={metrics.completed}
-          tone="completed"
+          active={activeFilter === "all"}
+          icon={Activity}
+          label="Total tasks"
+          onClick={() => setActiveFilter("all")}
+          tone="total"
+          value={metrics.total}
         />
         <MetricCard
+          active={activeFilter === "pending"}
+          icon={Clock3}
+          label="Pending tasks"
+          onClick={() => setActiveFilter("pending")}
+          tone="pending"
+          value={metrics.pending}
+        />
+        <MetricCard
+          active={activeFilter === "completed"}
+          icon={CheckCircle2}
+          label="Completed tasks"
+          onClick={() => setActiveFilter("completed")}
+          tone="completed"
+          value={metrics.completed}
+        />
+        <MetricCard
+          active={activeFilter === "highPriority"}
           icon={ShieldAlert}
           label="High priority"
-          value={metrics.highPriority}
+          onClick={() => setActiveFilter("highPriority")}
           tone="priority"
+          value={metrics.highPriority}
         />
       </section>
 
@@ -309,11 +350,14 @@ function App() {
               <span className="sr-only">Refresh tasks</span>
             </button>
           </div>
+          <div className="viewing-label">Viewing: {taskFilters[activeFilter].label}</div>
 
           {loading ? (
             <div className="empty-state">Loading tasks...</div>
           ) : tasks.length === 0 ? (
             <div className="empty-state">No tasks yet.</div>
+          ) : filteredTasks.length === 0 ? (
+            <div className="empty-state">No tasks match this view.</div>
           ) : (
             <div className="table-wrap">
               <table>
@@ -328,7 +372,7 @@ function App() {
                   </tr>
                 </thead>
                 <tbody>
-                  {tasks.map((task) => (
+                  {filteredTasks.map((task) => (
                     <tr key={task.id}>
                       <td className="task-title">{task.title}</td>
                       <td>{task.owner}</td>
@@ -378,19 +422,25 @@ function App() {
           )}
         </section>
       </section>
+      <footer className="app-footer">Developed by JACOMA &middot; Ignacio Cáceres</footer>
     </main>
   );
 }
 
-function MetricCard({ icon: Icon, label, value, tone }) {
+function MetricCard({ active, icon: Icon, label, onClick, value, tone }) {
   return (
-    <article className={`metric-card metric-${tone}`}>
+    <button
+      className={`metric-card metric-${tone} ${active ? "is-active" : ""}`}
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+    >
       <div className="metric-icon">
         <Icon size={20} aria-hidden="true" />
       </div>
       <span>{label}</span>
       <strong>{value}</strong>
-    </article>
+    </button>
   );
 }
 
