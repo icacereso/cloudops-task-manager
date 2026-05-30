@@ -6,12 +6,29 @@ on:
       - main
 
 jobs:
-  build-and-push:
+  test-build-deploy:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        working-directory: ./app
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run tests
+        working-directory: ./app
+        env:
+          DATABASE_URL: sqlite:///./test.db
+        run: |
+          pytest
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -29,3 +46,18 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: icacereso/cloudops-task-manager:latest
+
+      - name: Deploy to AWS Kubernetes
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.AWS_HOST }}
+          username: ${{ secrets.AWS_USER }}
+          key: ${{ secrets.AWS_SSH_KEY }}
+          script: |
+            sudo kubectl apply -f /home/ubuntu/postgres-secret.yaml
+            sudo kubectl apply -f /home/ubuntu/postgres-pvc.yaml
+            sudo kubectl apply -f /home/ubuntu/postgres-deployment.yaml
+            sudo kubectl apply -f /home/ubuntu/postgres-service.yaml
+            sudo kubectl apply -f /home/ubuntu/deployment.yaml
+            sudo kubectl rollout restart deployment/cloudops-api
+            sudo kubectl rollout status deployment/cloudops-api
